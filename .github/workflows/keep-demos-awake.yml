@@ -1,0 +1,26 @@
+# Keeps the free Render demos awake while most buyers browse.
+# Runs every 5 minutes from 14:00 to 01:00 UTC (7pm-6am Pakistan, 9am-8pm US Eastern).
+# Render's free plan has 750 hours a month for all free services, so both sites
+# are NOT kept awake 24/7 (that would use about 1,490 hours).
+name: Keep demos awake
+
+on:
+  schedule:
+    - cron: '2-59/5 14-23 * * *'
+    - cron: '2-59/5 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping demo sites
+        run: |
+          for url in \
+            https://maple-row-ai-receptionist.onrender.com/api/health \
+            https://larkhaven-realty.onrender.com/api/health
+          do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 --retry 2 "$url" || true)
+            echo "$url -> $code"
+          done
